@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>HALLET</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f3;font-family:Arial,sans-serif;color:#163e30}
+header{background:#124535;color:white;padding:25px}
+h1{font-size:40px;margin:0}
+main{padding:16px;max-width:650px;margin:auto}
+button,input,select,textarea{font:inherit;border-radius:12px;padding:13px}
+button{background:#176b4c;color:white;border:0;cursor:pointer}
+input,select,textarea{width:100%;border:1px solid #ccd8d0;margin:8px 0;background:white}
+nav{display:flex;gap:8px;margin-bottom:20px}
+nav button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid button{background:white;color:#124535;min-height:90px;border:1px solid #dce5df}
+.panel{background:white;padding:16px;border-radius:16px;margin:15px 0}
+.full{width:100%;margin-top:8px}
+small{color:#68796e}
+</style>
+</head>
+<body>
+<header>
+<h1>hallet.</h1>
+<p>Sen söyle, biz halledelim.</p>
+</header>
+<main>
+<nav>
+<button onclick="home()">Müşteri</button>
+<button onclick="provider()">Hizmet sağlayıcı</button>
+</nav>
+<div id="screen"></div>
+</main>
+<script>
+const screen=document.getElementById('screen');
+const services=['🔧 Usta','🧹 Temizlik','🚘 Araç bakım','🛵 Kurye','🚚 Nakliye','⚡ Elektrikçi','🚰 Tesisatçı','🛠️ Montaj','❄️ Klima'];
+let jobs=JSON.parse(localStorage.getItem('halletJobs')||'[]');
+function save(){
+localStorage.setItem('halletJobs',JSON.stringify(jobs));
+}
+function safe(s){
+return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function home(){
+screen.innerHTML='<h2>Bugün neyi halledelim?</h2><div class="grid">'+services.map((s,i)=>`<button onclick="request(${i})">${s}</button>`).join('')+'</div><button class="full" onclick="myJobs()">İşlerim ve tekliflerim</button><p><small>HALLET demo sürümü</small></p>';
+}
+function request(i){
+screen.innerHTML=`<div class="panel"><h2>${services[i]}</h2>
+<form onsubmit="addJob(event,${i})">
+<input id="district" placeholder="Şehir / İlçe" required>
+<textarea id="detail" placeholder="Yapılacak işi anlat" required></textarea>
+<label>Randevu tarihi</label>
+<input id="date" type="date" required>
+<input id="time" type="time" required>
+<button class="full">Fiyat teklifi iste</button>
+</form></div>`;
+}
+function addJob(e,i){
+e.preventDefault();
+jobs.push({service:services[i],district:document.getElementById('district').value,detail:document.getElementById('detail').value,date:document.getElementById('date').value,time:document.getElementById('time').value,offers:[],status:'Teklif bekliyor'});
+save();myJobs();
+}
+function summary(j){
+return `<h3>${j.service}</h3><p>${safe(j.detail)}</p><p>${safe(j.district)}</p><p>${safe(j.date)} · ${safe(j.time)}</p><strong>${j.status}</strong>`;
+}
+function myJobs(){
+screen.innerHTML='<h2>İşlerim</h2>'+ (jobs.map((j,i)=>`<div class="panel">${summary(j)}${j.offers.map((o,k)=>`<p>${safe(o.name)} — ${o.price} TL</p>${j.status==='Teklif geldi'?`<button onclick="accept(${i},${k})">Teklifi kabul et</button>`:''}`).join('')}${j.accepted?`<p>Onaylanan fiyat: ${j.accepted.price} TL</p>`:''}</div>`).join('')||'<p>Henüz talebin yok.</p>')+'<button onclick="home()">Yeni hizmet seç</button>';
+}
+function provider(){
+screen.innerHTML='<h2>Hizmet sağlayıcı paneli</h2>'+ (jobs.map((j,i)=>`<div class="panel">${summary(j)}${['Teklif bekliyor','Teklif geldi'].includes(j.status)?`<form onsubmit="offer(event,${i})"><input name="name" placeholder="İşletme adı" required><input name="price" type="number" min="1" placeholder="Teklif tutarı TL" required><button class="full">Teklif gönder</button></form>`:j.status==='Randevu onaylandı'?`<button class="full" onclick="complete(${i})">İşi tamamla</button>`:''}</div>`).join('')||'<p>Henüz hizmet talebi yok.</p>');
+}
+function offer(e,i){
+e.preventDefault();
+const f=new FormData(e.target);
+jobs[i].offers.push({name:f.get('name'),price:Number(f.get('price'))});
+jobs[i].status='Teklif geldi';
+save();provider();
+}
+function accept(i,k){
+jobs[i].accepted=jobs[i].offers[k];
+jobs[i].status='Randevu onaylandı';
+save();myJobs();
+}
+function complete(i){
+jobs[i].status='Tamamlandı';
+save();provider();
+}
+home();
+</script>
+</body>
+</html>
