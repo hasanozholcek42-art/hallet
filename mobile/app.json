@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "HALLET",
+    "slug": "hallet-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "description": "Sen söyle, biz halledelim.",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.hallet.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.hallet.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
